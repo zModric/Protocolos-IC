@@ -4,6 +4,9 @@
  * y publicar como Aplicación web: Ejecutar como "Yo", Acceso "Cualquier usuario".
  */
 
+// Correo institucional común de los mantenedores (destinatario principal de todos los protocolos)
+const CORREO_MANTENEDORES = 'PEGAR_CORREO_MANTENEDORES_AQUI';
+
 // Correos de los coordinadores (los nombres se muestran en la app; aquí van solo los correos)
 const COORDINADORES = {
   CU: 'christhopher.urquieta@operadoratacamacsp.cl', // CHRISTHOPHER URQUIETA
@@ -19,9 +22,6 @@ const COPIA_OCULTA = [];
 // Debe ser igual a KEY en index.html
 const CLAVE = 'YHj24vGzn5YpEEjW';
 
-// Solo se envía a correos de estos dominios (deja [] para permitir cualquiera)
-const DOMINIOS_PERMITIDOS = ['operadoratacamacsp.cl'];
-
 // Opcional: ID de una carpeta de Google Drive para guardar copia de cada PDF ('' = no guardar)
 const CARPETA_DRIVE_ID = '';
 
@@ -30,23 +30,23 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.key !== CLAVE) return salida({ ok: false, error: 'clave inválida' });
 
-    // Si el coordinador aún no tiene correo configurado, se envía igual al técnico y a las copias
+    // Destinatarios: correo de mantenedores + coordinador elegido + copias fijas.
+    // Si el coordinador aún no tiene correo configurado, se envía igual al resto.
+    const valido = x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(x || '').trim());
     const coord = COORDINADORES[d.coord];
-    const cc = COPIA.slice();
-    if (coord && coord.indexOf('@') > 0) cc.unshift(coord);
-
-    const tec = String(d.email || '').trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(tec)) return salida({ ok: false, error: 'correo del técnico inválido' });
-    if (DOMINIOS_PERMITIDOS.length && !DOMINIOS_PERMITIDOS.some(x => tec.endsWith('@' + x)))
-      return salida({ ok: false, error: 'el correo debe ser @' + DOMINIOS_PERMITIDOS.join(' o @') });
+    const para = [CORREO_MANTENEDORES].filter(valido);
+    const cc = COPIA.filter(valido);
+    if (valido(coord)) cc.unshift(coord);
+    const cco = COPIA_OCULTA.filter(valido);
+    if (!para.length && !cc.length && !cco.length) return salida({ ok: false, error: 'no hay correos configurados en el script' });
 
     const nombre = String(d.filename || 'Protocolo.pdf').replace(/[^\w .\-]/g, '-').slice(0, 120);
     const pdf = Utilities.newBlob(Utilities.base64Decode(d.pdf), 'application/pdf', nombre);
 
     MailApp.sendEmail({
-      to: tec,
+      to: (para.length ? para : cc.length ? [cc.shift()] : [cco.shift()]).join(','),
       cc: cc.join(','),
-      bcc: COPIA_OCULTA.join(','),
+      bcc: cco.join(','),
       subject: String(d.subject || 'Protocolo I&C').slice(0, 200),
       body: String(d.body || '').slice(0, 2000),
       attachments: [pdf],

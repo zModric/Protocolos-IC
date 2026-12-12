@@ -88,7 +88,6 @@ textarea{min-height:76px;resize:vertical}
 <label>TAG<input id="tag" class="up" autocapitalize="characters" spellcheck="false" placeholder="FV-15010"></label>
 <label>Fecha<input id="fec" type="date"></label>
 <label>Nombre y apellido del mantenedor<input id="nom" class="up" autocomplete="name" autocapitalize="characters" placeholder="NOMBRE APELLIDO"></label>
-<label>Tu correo <small>Te llega una copia del PDF</small><input id="mail" type="email" autocomplete="email" inputmode="email" placeholder="nombre.apellido@operadoratacamacsp.cl"></label>
 </div>
 <div style="margin-top:12px"><div style="font-weight:600;font-size:15px;margin-bottom:4px">Coordinador</div><div class="seg" id="coord"></div></div>
 <p class="msg err" id="hmsg"></p>
@@ -191,16 +190,15 @@ $('types').addEventListener('click',e=>{const b=e.target.closest('.t');if(!b)ret
 const segCoord=()=>{$('coord').innerHTML=CONFIG.COORDS.map(c=>`<button type="button" data-v="${c.id}" aria-pressed="${c.id===selCoord}">${esc(c.name)}</button>`).join('')};
 segCoord();
 $('coord').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selCoord=b.dataset.v;put('coord',selCoord);segCoord()});
-$('fec').value=today();$('nom').value=get('nom','');$('mail').value=get('mail','');
+$('fec').value=today();$('nom').value=get('nom','');
 $('nom').addEventListener('change',()=>put('nom',$('nom').value.trim().toUpperCase()));
-$('mail').addEventListener('change',()=>put('mail',$('mail').value.trim()));
 
 $('start').addEventListener('click',()=>{
- const tag=$('tag').value.trim().toUpperCase(), nom=$('nom').value.trim().toUpperCase(), mail=$('mail').value.trim();
- const miss=[!selType&&'tipo de equipo',!tag&&'TAG',!nom&&'nombre',!/^\S+@\S+\.\S+$/.test(mail)&&'correo válido'].filter(Boolean);
+ const tag=$('tag').value.trim().toUpperCase(), nom=$('nom').value.trim().toUpperCase();
+ const miss=[!selType&&'tipo de equipo',!tag&&'TAG',!nom&&'nombre'].filter(Boolean);
  if(miss.length){$('hmsg').textContent='Falta: '+miss.join(', ')+'.';return}
- $('hmsg').textContent='';put('nom',nom);put('mail',mail);
- const d={id:Date.now().toString(36),code:selType,tag,nom,mail,coord:selCoord,fecha:$('fec').value||today(),f:{},sig:'',status:'d',ts:Date.now()};
+ $('hmsg').textContent='';put('nom',nom);
+ const d={id:Date.now().toString(36),code:selType,tag,nom,coord:selCoord,fecha:$('fec').value||today(),f:{},sig:'',status:'d',ts:Date.now()};
  const t=byCode(selType);
  t.sheets.forEach((sh,s)=>sh.forEach((b,i)=>{if(b.k==='table')b.rows.forEach((r,ri)=>r.forEach((c,ci)=>{if(c.p)d.f[`t:${s}_${i}:${ri}:${ci}`]=c.p}))}));
  docs.unshift(d);saveDocs();$('tag').value='';openDoc(d.id);
@@ -446,7 +444,7 @@ async function trySend(d){
  if(!navigator.onLine){d.status='p';saveDocs();return 'off'}
  try{
   const t=byCode(d.code),pdf=makePdf(d).output('datauristring').split(',')[1];
-  const body={key:CONFIG.KEY,email:d.mail,coord:d.coord,filename:fileName(d),
+  const body={key:CONFIG.KEY,coord:d.coord,filename:fileName(d),
    subject:`Protocolo ${t.label} ${d.tag} - ${dmy(d.fecha)}`,
    body:`Se adjunta el protocolo de ${t.label.toLowerCase()} del TAG ${d.tag}, realizado el ${dmy(d.fecha)} por ${d.nom}.\nCoordinador: ${coordName(d.coord)}.`,
    pdf};
@@ -469,7 +467,7 @@ $('send').addEventListener('click',async()=>{
  if(!sending()){m.textContent='El envío por correo aún no está configurado en esta versión. Descarga el PDF con «Ver PDF».';m.className='msg err';return}
  $('send').disabled=true;m.textContent='Enviando…';
  const r=await trySend(cur);$('send').disabled=false;
- if(r==='ok'){m.textContent=`Enviado a ${cur.mail} y a ${coordName(cur.coord)}.`;m.className='msg ok';setTimeout(closeForm,1800)}
+ if(r==='ok'){m.textContent=`Enviado al correo de mantenedores y a ${coordName(cur.coord)}.`;m.className='msg ok';setTimeout(closeForm,1800)}
  else if(r==='off'){m.textContent='Sin conexión: quedó como pendiente y se enviará solo cuando vuelva la señal.';m.className='msg ok'}
  else{m.textContent='El servidor rechazó el envío ('+r.slice(4)+'). Quedó como pendiente.';m.className='msg err'}
 });

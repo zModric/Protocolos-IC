@@ -1,5 +1,5 @@
 // Guarda la app completa en el teléfono para que funcione sin señal.
-const C='protocolos-ic-v4';
+const C='protocolos-ic-v5';
 const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./jspdf.umd.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
