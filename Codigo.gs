@@ -10,6 +10,12 @@ const COORDINADORES = {
   PO: 'PEGAR_CORREO_DE_PATRICIO_AQUI'               // PATRICIO ORTIZ
 };
 
+// Correos que reciben copia de TODOS los protocolos (no aparecen en la app).
+// COPIA: se ven en el correo como "CC".  COPIA_OCULTA: nadie más los ve ("CCO").
+// Ejemplo: const COPIA = ['jefe@operadoratacamacsp.cl', 'otro@operadoratacamacsp.cl'];
+const COPIA = [];
+const COPIA_OCULTA = [];
+
 // Debe ser igual a KEY en index.html
 const CLAVE = 'YHj24vGzn5YpEEjW';
 
@@ -24,8 +30,10 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.key !== CLAVE) return salida({ ok: false, error: 'clave inválida' });
 
+    // Si el coordinador aún no tiene correo configurado, se envía igual al técnico y a las copias
     const coord = COORDINADORES[d.coord];
-    if (!coord || coord.indexOf('@') < 0) return salida({ ok: false, error: 'coordinador sin correo configurado' });
+    const cc = COPIA.slice();
+    if (coord && coord.indexOf('@') > 0) cc.unshift(coord);
 
     const tec = String(d.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(tec)) return salida({ ok: false, error: 'correo del técnico inválido' });
@@ -37,7 +45,8 @@ function doPost(e) {
 
     MailApp.sendEmail({
       to: tec,
-      cc: coord,
+      cc: cc.join(','),
+      bcc: COPIA_OCULTA.join(','),
       subject: String(d.subject || 'Protocolo I&C').slice(0, 200),
       body: String(d.body || '').slice(0, 2000),
       attachments: [pdf],
