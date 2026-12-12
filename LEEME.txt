@@ -1,0 +1,24 @@
+PROTOCOLOS I&C – INSTALACIÓN
+
+1) SCRIPT DE CORREO (una sola vez)
+   - Entra a script.google.com con christhopher.uv@gmail.com > Nuevo proyecto.
+   - Borra el contenido y pega todo Codigo.gs.
+   - Reemplaza PEGAR_CORREO_DE_PATRICIO_AQUI por el correo de Patricio.
+   - Selecciona la función "autorizar" > Ejecutar > acepta los permisos.
+   - Implementar > Nueva implementación > tipo "Aplicación web":
+       Ejecutar como: Yo   |   Quién tiene acceso: Cualquier usuario
+   - Copia la URL que termina en /exec.
+
+2) APP
+   - Abre index.html y busca: SCRIPT_URL:""
+   - Pega la URL entre las comillas:  SCRIPT_URL:"https://script.google.com/macros/s/.../exec"
+   - Sube index.html, sw.js, manifest.json, icon-192.png e icon-512.png a un repositorio
+     nuevo de GitHub (ej. zModric/Protocolos-IC) y activa Pages (Settings > Pages > rama main).
+   - Los técnicos abren el enlace una vez con señal y la agregan a la pantalla de inicio.
+     Desde ahí funciona sin señal; los envíos quedan pendientes hasta que vuelva la conexión.
+
+NOTAS
+   - Si cambias el script, usa Implementar > Administrar implementaciones > editar > Nueva versión
+     (así la URL no cambia).
+   - Gmail personal permite unos 100 correos al día con este método.
+   - Si actualizas la app, cambia 'protocolos-ic-v1' a 'protocolos-ic-v2' en sw.js para forzar la actualización.
