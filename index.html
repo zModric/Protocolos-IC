@@ -7,6 +7,10 @@
 <meta name="claude:search" content="App de terreno para llenar protocolos de prueba de válvulas e instrumentos. El técnico elige el tipo de equipo, completa verificaciones, pruebas de lazo y observaciones, firma en la pantalla y envía el protocolo en PDF por correo a sí mismo y al coordinador. Guarda borradores y envíos pendientes cuando no hay señal.">
 <meta name="theme-color" content="#0a2540">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Protocolos I&amp;C">
+<script>window.__bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;document.dispatchEvent(new Event('bip'))});addEventListener('appinstalled',()=>{window.__installed=true;document.dispatchEvent(new Event('bip'))});</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#0b1118);--card:light-dark(#fff,#131c26);--ink:light-dark(#0d1b2a,#e8eef4);--mut:light-dark(#536475,#93a4b5);--line:light-dark(#d5dee7,#2a3a4a);--sea:#0a2540;--sky:#8fd3ff;--acc:#e0245e;--sel:light-dark(#e6f1fb,#17324f);--ok:light-dark(#0a7a4b,#5fd39a);--bad:light-dark(#c8102e,#ff6b81)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -60,6 +64,20 @@ textarea{min-height:76px;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .msg{font-size:15px;min-height:1.4em;margin:8px 0 0}.msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
 </style>
+
+<style>
+#inst{max-width:520px;margin:-16px auto 48px;padding:0 12px}
+#inst .box{text-align:center;display:grid;gap:14px;justify-items:center}
+#inst img.ic{width:84px;height:84px;border-radius:20px}
+#inst .btn{width:100%}
+.steps{text-align:left;margin:0;padding-left:0;list-style:none;display:grid;gap:12px;width:100%}
+.steps li{display:flex;gap:12px;align-items:center}
+.steps .ico{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps .ico img{width:34px;height:34px;border-radius:8px}
+.ban{border-radius:10px;padding:10px 12px;font-size:15px;text-align:left;width:100%}
+.ban.ok{background:light-dark(#d9f2e5,#173d2a)}.ban.err{background:light-dark(#fde0e6,#4a1622)}
+</style>
+<main id="inst" hidden><section class="box" id="instc"></section></main>
 
 <main id="home">
 <section class="box">
@@ -139,7 +157,7 @@ canvas{width:100%;height:180px;border:1.5px dashed var(--mut);border-radius:10px
 </section>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
 <script>
 const CONFIG={
  // URL de la aplicación web de Google Apps Script (Implementar > Aplicación web). Vacío = solo descarga del PDF.
@@ -462,6 +480,30 @@ net();renderList();flush();
 if(window.claude&&claude.use)claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!window.jspdf){$('hmsg').textContent='No se pudo cargar el generador de PDF. Abre la app una vez con señal.'}
+const IS_APP=(matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||location.hash==='#app'||!/github\.io$/.test(location.hostname);
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const SV={share:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',add:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>'};
+function instView(){
+ let h='<img class="ic" src="icon-192.png" alt=""><h2>Protocolos I&amp;C</h2><p class="sub" style="margin:0">Instala la aplicación en tu teléfono y ábrela desde su ícono. Funciona sin señal: los protocolos se envían cuando vuelve la conexión.</p>';
+ if(window.__installed)h+='<div class="ban ok">Aplicación instalada. Cierra esta página y ábrela desde el ícono <b>Protocolos</b> en tu pantalla de inicio.</div>';
+ else if(window.__bip)h+='<button class="btn" type="button" id="instb">Instalar aplicación</button>';
+ else if(IOS){const ua=navigator.userAgent,chrome=/CriOS/.test(ua),inapp=/FBAN|FBAV|Instagram|Line\/|WhatsApp|GSA\/|MicroMessenger/.test(ua)||(!/Safari/.test(ua)&&!chrome);
+  if(inapp)h+='<div class="ban err">Estás viendo esto dentro de otra app (WhatsApp, correo u otra). Para instalar, abre el enlace en <b>Safari</b>.</div><button class="btn" type="button" id="copyl">Copiar enlace</button>';
+  h+=`<h3 style="margin-top:6px">Instalar en iPhone</h3><ol class="steps">
+   <li><span class="ico">${SV.share}</span><span>Toca <b>Compartir</b> ${chrome?'(arriba, junto a la barra de dirección)':'en la barra de abajo de Safari'}.</span></li>
+   <li><span class="ico">${SV.add}</span><span>Desliza hacia abajo y toca <b>Agregar a inicio</b>.</span></li>
+   <li><span class="ico">Agregar</span><span>Toca <b>Agregar</b> arriba a la derecha.</span></li>
+   <li><span class="ico"><img src="icon-192.png" alt=""></span><span>Abre la app desde el ícono <b>Protocolos</b>.</span></li></ol>`}
+ else h+='<button class="btn" type="button" disabled>Preparando instalación…</button><ol class="steps"><li><span class="ico">1</span><span>Si el botón no se activa, abre el menú <b>⋮</b> del navegador.</span></li><li><span class="ico">2</span><span>Elige <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</span></li><li><span class="ico">3</span><span>Abre la app desde el ícono <b>Protocolos</b>.</span></li></ol>';
+ $('instc').innerHTML=h;
+}
+if(!IS_APP){$('home').hidden=true;$('inst').hidden=false;instView();
+ document.addEventListener('bip',instView);
+ $('instc').addEventListener('click',e=>{
+  if(e.target.id==='instb'&&window.__bip){const ev=window.__bip;ev.prompt();ev.userChoice.then(c=>{window.__bip=null;if(c&&c.outcome==='accepted')window.__installed=true;instView()}).catch(()=>{})}
+  if(e.target.id==='copyl'){navigator.clipboard&&navigator.clipboard.writeText(location.href.split('#')[0]).then(()=>{e.target.textContent='Enlace copiado'}).catch(()=>{})}
+ });
+}
 }
 </script>
 </body>
