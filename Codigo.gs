@@ -5,7 +5,7 @@
  */
 
 // Correo institucional común de los mantenedores (destinatario principal de todos los protocolos)
-const CORREO_MANTENEDORES = 'PEGAR_CORREO_MANTENEDORES_AQUI';
+const CORREO_MANTENEDORES = 'instrumentista@operadoratacamacsp.cl';
 
 // Correos de los coordinadores (los nombres se muestran en la app; aquí van solo los correos)
 const COORDINADORES = {
