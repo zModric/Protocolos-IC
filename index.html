@@ -425,7 +425,10 @@ function makePdf(d){
  for(let p=1;p<=N;p++){doc.setPage(p);font(false,7.5);doc.text(`Hoja ${p} de ${N}`,X+131.6,pages[p-1])}
  return doc;
 }
-const fileName=d=>{const t=byCode(d.code);return `Protocolo ${t.label} ${d.tag} ${d.fecha}`.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 ._-]+/g,'-').replace(/\s+/g,' ').trim()+'.pdf'};
+const PSHORT={'0005':'Control','0006':'Motorizada','0007':'OnOff','0008':'InterruptorFlujo','0009':'ElementoTemp','0010':'InterruptorNivel','0011':'InterruptorPresion','0012':'InterruptorTemp','0013':'TransmisorFlujo','0014':'TransmisorNivel','0015':'TransmisorPresion','0016':'TransmisorTemp'};
+const fileName=d=>{const c=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9.-]+/g,'-').replace(/^-+|-+$/g,'');
+ if(!d.hora){const n=new Date();d.hora=String(n.getHours()).padStart(2,'0')+String(n.getMinutes()).padStart(2,'0');saveDocs()}
+ return `${c(d.tag)}_${d.fecha}_${d.hora}_Prot-${PSHORT[d.code]||'IC'}.pdf`};
 
 async function savePdf(d,msgEl){
  let blob;try{blob=makePdf(d).output('blob')}catch(e){console.error(e);if(msgEl){msgEl.textContent='No se pudo crear el PDF.';msgEl.className='msg err'}return}
