@@ -24,3 +24,9 @@ NOTAS
      (así la URL no cambia).
    - Gmail personal permite unos 100 correos al día con este método.
    - Si actualizas la app, cambia el número de versión de C (ej. 'protocolos-ic-v4' a 'protocolos-ic-v5') en sw.js para forzar la actualización.
+
+BUSCADOR DE PROTOCOLOS ARCHIVADOS
+   - La app busca por TAG en protocolos.json, que lista los PDF de la carpeta
+     PROTOCOLOS DE PRUEBA de OneDrive (TAG, fecha, tipo, subcarpeta y nombre del archivo).
+   - La tarea diaria de archivo lo regenera con tools/generar_indice.py y lo sube al repositorio.
+   - Botón opcional a la carpeta: en index.html, CARPETA_URL:"" con el enlace compartido de OneDrive.
