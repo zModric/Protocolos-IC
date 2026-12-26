@@ -20,7 +20,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
-PAT = re.compile(r'^(?P<t>.+?)_(?P<f>\d{4}-\d{2}-\d{2})(?:_(?P<h>\d{4}))?_Prot-(?P<ti>[A-Za-z]+)\.pdf$', re.I)
+PAT = re.compile(r'^(?P<t>.+?)_(?P<f>\d{4}-\d{2}-\d{2})(?:_(?P<h>\d{4}))?_Prot-(?P<ti>[A-Za-z]+)(?:_\d+)?\.pdf$', re.I)
 
 
 def rutas(texto):
