@@ -30,3 +30,7 @@ BUSCADOR DE PROTOCOLOS ARCHIVADOS
      PROTOCOLOS DE PRUEBA de OneDrive (TAG, fecha, tipo, subcarpeta y nombre del archivo).
    - La tarea diaria de archivo lo regenera con tools/generar_indice.py y lo sube al repositorio.
    - Botón opcional a la carpeta: en index.html, CARPETA_URL:"" con el enlace compartido de OneDrive.
+   - Cada protocolo tiene su propio enlace de OneDrive ("Cualquier persona", "Puede ver"), guardado
+     en protocolos.json (campo u). La tarea diaria crea los enlaces de los PDF nuevos con
+     tools/crear_enlaces.js en el navegador integrado de Claude (sesión de OneDrive iniciada).
+     Si un PDF aún no tiene enlace, la app usa el enlace de la carpeta (CARPETA_URL).

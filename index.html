@@ -118,7 +118,7 @@ textarea{min-height:76px;resize:vertical}
 <p class="ban ok" id="bmsg" hidden></p>
 <p class="hint" id="binfo"></p>
 <a class="btn alt" id="bfold" target="_blank" rel="noopener" hidden>Abrir carpeta de protocolos</a>
-<p class="hint" id="bhelp" hidden>¿El PDF te pidió iniciar sesión? <button type="button" id="breact">Toca aquí para habilitar el acceso</button> y vuelve a tocar el protocolo.</p>
+<p class="hint" id="bhelp" hidden>¿Algún PDF te pidió iniciar sesión? <button type="button" id="breact">Toca aquí para habilitar el acceso</button> y vuelve a tocar el protocolo.</p>
 </section>
 
 <style>
@@ -267,7 +267,10 @@ $('list').addEventListener('click',async e=>{
  if(fold){$('bfold').href=fold;$('bfold').hidden=false;$('bfold').addEventListener('click',()=>put('carpetaTs',Date.now()))}
  if(ruta){$('bhelp').hidden=false;$('breact').addEventListener('click',()=>{abrirCarpeta();$('bmsg').hidden=true})}
  $('bres').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-n]');if(!b||!fold)return;
+  const b=e.target.closest('button[data-n]');if(!b)return;
+  // Enlace propio del PDF: abre directo en cualquier teléfono, sin pasos previos.
+  if(/^https:\/\//.test(b.dataset.u||'')){$('bmsg').hidden=true;window.open(b.dataset.u,'_blank','noopener');return}
+  if(!fold)return;
   if(!ruta){window.open(fold,'_blank','noopener');return}
   if(Date.now()-get('carpetaTs',0)>VIG){abrirCarpeta();$('bmsg').textContent=`Se abrió la carpeta de protocolos para habilitar el acceso. Vuelve a la app y toca de nuevo ${b.dataset.n.split('_')[0]} para abrir el PDF.`;$('bmsg').hidden=false;return}
   $('bmsg').hidden=true;
@@ -284,7 +287,7 @@ $('list').addEventListener('click',async e=>{
   if(!g.size){out.innerHTML=`<p class="hint">No hay protocolos archivados para «${esc($('bq').value.trim().toUpperCase())}».</p>`;return}
   const tags=[...g.keys()].sort((a,b)=>(norm(a)===q?-1:0)-(norm(b)===q?-1:0)||a.localeCompare(b)).slice(0,30);
   out.innerHTML=tags.map(t=>{const L=g.get(t).sort((a,b)=>(b.f+b.h).localeCompare(a.f+a.h));const ss=[...new Set(L.map(x=>x.s))];
-   return `<div class="beq"><h3>${esc(t)}<span>${L.length} protocolo${L.length>1?'s':''}</span></h3><div class="hint">Carpeta: ${esc(ss.join(', '))}</div><ul>${L.map(x=>`<li><button type="button" data-s="${esc(x.s)}" data-n="${esc(x.n)}"><span>${dmy(x.f)}${x.h?` ${x.h.slice(0,2)}:${x.h.slice(2)}`:''} · ${esc(TIPOS[x.ti]||x.ti)}<small>${esc(x.n)}</small></span>${ruta?'<i>Ver PDF</i>':''}</button></li>`).join('')}</ul></div>`}).join('')+(g.size>30?'<p class="hint">Hay más coincidencias: escribe más caracteres del TAG.</p>':'');
+   return `<div class="beq"><h3>${esc(t)}<span>${L.length} protocolo${L.length>1?'s':''}</span></h3><div class="hint">Carpeta: ${esc(ss.join(', '))}</div><ul>${L.map(x=>`<li><button type="button" data-s="${esc(x.s)}" data-n="${esc(x.n)}" data-u="${esc(x.u||'')}"><span>${dmy(x.f)}${x.h?` ${x.h.slice(0,2)}:${x.h.slice(2)}`:''} · ${esc(TIPOS[x.ti]||x.ti)}<small>${esc(x.n)}</small></span>${x.u||ruta?'<i>Ver PDF</i>':''}</button></li>`).join('')}</ul></div>`}).join('')+(g.size>30?'<p class="hint">Hay más coincidencias: escribe más caracteres del TAG.</p>':'');
  }
  $('bq').addEventListener('input',buscar);
 }
